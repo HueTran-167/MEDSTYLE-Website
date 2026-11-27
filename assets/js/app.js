@@ -10,7 +10,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   buildDock();
   initShots();
   Saved.init();
-  initBot();
   initReveal();
   initSwirl();
   renderSwatch();

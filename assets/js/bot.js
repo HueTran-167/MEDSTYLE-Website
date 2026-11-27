@@ -1,23 +1,79 @@
 window.BOT={name:"MedStyle",role:"Trợ lý chọn áo",log:null,quick:null,box:null,said:new Set()};
 const P=id=>MS.products.find(p=>p.id===id);
 const ML=(ref,txt)=>`<a href="#" onclick="openMess('${ref}');return false">${txt}</a>`;
-function pitch(id,lead){const p=P(id);return `${lead}\n\n**${p.name}** — ${msPrice(p.price)}${p.priceOld?` (từ ${msPrice(p.priceOld)})`:""}\n${p.claim}\n\n${p.short}\n\nXem ảnh và chi tiết ở mục Sản phẩm. Chốt mẫu thì ${ML("web_bot_"+id.replace(/-/g,"_"),"nhắn shop qua Messenger")} là nhanh nhất.`}
+function pitch(id,lead){
+  const p=P(id);return `${lead}\n\n**${p.name}** — ${msPrice(p.price)}${p.priceOld?` (từ ${msPrice(p.priceOld)})`:""}\n${p.claim}\n\n${p.short}\n\nXem ảnh và chi tiết ở mục Sản phẩm. Chốt mẫu thì ${ML("web_bot_"+id.replace(/-/g,"_"),"nhắn shop qua Messenger")} là nhanh nhất.`}
 
 const SCRIPT=[
-  {k:["dieu duong","nurse","hoc dieu duong"],r:()=>pitch("blouse-dieu-duong","Điều dưỡng có dáng áo riêng, không dùng chung với blouse bác sĩ được. Mẫu dành cho bạn:"),q:["Cổ 2 ve hay cổ trụ?","Có thêu tên không?","Giao bao lâu?"]},
-  {k:["ky thuat vien","ktv","xet nghiem","ky thuat y"],r:()=>pitch("blouse-ktv","Kỹ thuật viên cũng có dáng riêng. Mẫu đúng cho bạn:"),q:["Có bảng size không?","Có in logo trường không?","Giá có giảm không?"]},
-  {k:["sinh vien y","sinh vien","thuc tap","tan sinh vien","y da khoa"],r:()=>pitch("blouse-mscool","Sinh viên y thì đây là mẫu được chọn nhiều nhất, vì đi trực cả ngày vẫn thoải mái:")+`\n\nMuốn nhẹ ngân sách hơn có **${P("blouse-ms-student").name}** ${msPrice(P("blouse-ms-student").price)}.`,q:["Có free in logo trường không?","Tay ngắn hay tay dài?","Cầu vai có tính phí không?"]},
-  {k:["bac si","bs","da di lam","giang vien","noi tru"],r:()=>pitch("blouse-plus","Bác sĩ đã đi làm thì mẫu này đáng tiền nhất:")+`\n\nCần trang trọng hơn có **${P("blouse-vest").name}** ${msPrice(P("blouse-vest").price)}.`,q:["Khác Blouse Vest thế nào?","May theo số đo được không?","Có thêu logo bệnh viện không?"]},
-  {k:["scrubs","do truc","phong mo","bo mo"],r:()=>pitch("scrubs-mscool","Scrubs là bộ áo quần đi trực, khác blouse hoàn toàn.")+`\n\nBán chạy: Navy · Xanh Đen · Xanh Rêu · Caribean · Cổ Vịt.`,q:["Có bao nhiêu màu?","Scrubs Plus khác gì?","Có size lớn không?"]},
-  {k:["qua tang","tang ban","mua tang","tot nghiep"],r:()=>pitch("blouse-plus","Mua tặng thì nên chọn mẫu chắc tay, tránh sai quy định.")+"\n\nCho shop biết người nhận học hoặc làm ngành gì để chọn đúng mẫu.",q:["Bạn mình học điều dưỡng","Bạn mình học bác sĩ","Có thêu tên không?"]},
-  {k:["gia","bao nhieu","price","gia ca","cost"],r:()=>"Bảng giá hiện tại:\n\n"+MS.products.map(p=>`• **${p.name}** — ${msPrice(p.price)}${p.priceOld?` ~~${msPrice(p.priceOld)}~~`:""}`).join("\n")+"\n\nGiá và ưu đãi có thể thay đổi, bạn nên "+ML("web_bot_gia","nhắn shop")+" để xác nhận.",q:["Có mẫu rẻ hơn không?","Đang có ưu đãi gì?","Phí ship bao nhiêu?"]},
-  {k:["re hon","re nhat","sinh vien re","co mau nao re"],r:()=>`Rẻ nhất là **${P("blouse-ms-student").name}** — ${msPrice(P("blouse-ms-student").price)}. Nếu muốn giữ mẫu nhưng tiết kiệm ship, có chương trình nhận hàng sau 20 ngày để được miễn phí ship.`,q:["Nhận muộn được giảm bao nhiêu?","Free in logo cho sinh viên?","Xem tất cả sản phẩm"]},
-  {k:["uu dai","khuyen mai","voucher","sale","chuong trinh"],r:()=>MS.promos.map(p=>`**${p.title}** (${p.period})\n${p.lines.map(l=>"• "+l).join("\n")}\n_${p.who}_`).join("\n\n")+"\n\n"+ML("web_bot_uudai","Nhắn shop")+" để kiểm tra chương trình phù hợp.",q:["Tôi là sinh viên y","Phí ship bao nhiêu?","Xem giá tất cả mẫu"]},
-  {k:["theu ten","theu logo","in logo","cau vai","theu sao","custom","bop eo","may do","so do"],r:()=>"MedStyle nhận custom:\n\n"+MS.services.map(s=>`• **${s.name}** — ${s.price}`).join("\n")+"\n\nCầu vai và in logo trường đang miễn phí. Gửi nội dung qua "+ML("web_bot_custom","Messenger")+" để shop kiểm tra.",q:["Cầu vai có màu gì?","May theo số đo mất bao lâu?","Sửa thiết kế được không?"]},
-  {k:["size","chieu cao","can nang","mac vua","bang size","big size","3xl","2xl"],r:()=>"Shop có đủ size **XS đến 3XL**. XS → XL cùng giá, trên XL phụ thu 30.000đ. Bạn nhắn chiều cao và cân nặng để shop chọn size; số đo đặc biệt có thể may theo số đo +125.000đ.\n\n"+ML("web_bot_size","Nhắn chiều cao & cân nặng cho shop"),q:["May theo số đo mất bao lâu?","Mặc không vừa thì sao?"]},
-  {k:["doi tra","doi size","khong vua","tra hang"],r:()=>"Đổi size trong **7 ngày**, bạn hỗ trợ shop phí ship một chiều. Nếu muốn chắc chắn từ đầu thì chọn may theo số đo.",q:["Ở tỉnh khác mua được không?","Giao bao lâu?"]},
-  {k:["tay ngan","tay dai","tay ao"],r:()=>"Tay ngắn và tay dài **cùng giá** với blouse bác sĩ. Blouse điều dưỡng và scrubs có thiết kế tay riêng, trừ khi đặt custom.",q:["Tôi là sinh viên Y","Tôi là điều dưỡng","Tôi là bác sĩ"]},
-  {k:["dai toi dau goi","do dai ao","ngan hon"],r:()=>"Dài tới đầu gối là độ dài chuẩn của blouse bác sĩ. Muốn cắt ngắn hơn được tính là sửa thiết kế, +70.000đ mỗi chi tiết.",q:["Sửa thiết kế gồm những gì?","Xem bảng size"]},
+  {
+    k:["dieu duong","nurse","hoc dieu duong"],
+    r:()=>pitch("blouse-dieu-duong","Điều dưỡng có dáng áo riêng, không dùng chung với blouse bác sĩ được. Mẫu dành cho bạn:"),
+    q:["Cổ 2 ve hay cổ trụ?","Có thêu tên không?","Giao bao lâu?"]
+  },
+  {
+    k:["ky thuat vien","ktv","xet nghiem","ky thuat y"],
+    r:()=>pitch("blouse-ktv","Kỹ thuật viên cũng có dáng riêng. Mẫu đúng cho bạn:"),
+    q:["Có bảng size không?","Có in logo trường không?","Giá có giảm không?"]
+  },
+  {
+    k:["sinh vien y","sinh vien","thuc tap","tan sinh vien","y da khoa"],
+    r:()=>pitch("blouse-mscool","Sinh viên y thì đây là mẫu được chọn nhiều nhất, vì đi trực cả ngày vẫn thoải mái:")+`\n\nMuốn nhẹ ngân sách hơn có **${P("blouse-ms-student").name}** ${msPrice(P("blouse-ms-student").price)}.`,
+    q:["Có free in logo trường không?","Tay ngắn hay tay dài?","Cầu vai có tính phí không?"]
+  },
+  {
+    k:["bac si","bs","da di lam","giang vien","noi tru"],
+    r:()=>pitch("blouse-plus","Bác sĩ đã đi làm thì mẫu này đáng tiền nhất:")+`\n\nCần trang trọng hơn có **${P("blouse-vest").name}** ${msPrice(P("blouse-vest").price)}.`,
+    q:["Khác Blouse Vest thế nào?","May theo số đo được không?","Có thêu logo bệnh viện không?"]
+  },
+  {
+    k:["scrubs","do truc","phong mo","bo mo"],
+    r:()=>pitch("scrubs-mscool","Scrubs là bộ áo quần đi trực, khác blouse hoàn toàn.")+`\n\nBán chạy: Navy · Xanh Đen · Xanh Rêu · Caribean · Cổ Vịt.`,
+    q:["Có bao nhiêu màu?","Scrubs Plus khác gì?","Có size lớn không?"]
+  },
+  {
+    k:["qua tang","tang ban","mua tang","tot nghiep"],
+    r:()=>pitch("blouse-plus","Mua tặng thì nên chọn mẫu chắc tay, tránh sai quy định.")+"\n\nCho shop biết người nhận học hoặc làm ngành gì để chọn đúng mẫu.",
+    q:["Bạn mình học điều dưỡng","Bạn mình học bác sĩ","Có thêu tên không?"]
+  },
+  {
+    k:["gia","bao nhieu","price","gia ca","cost"],
+    r:()=>"Bảng giá hiện tại:\n\n"+MS.products.map(p=>`• **${p.name}** — ${msPrice(p.price)}${p.priceOld?` ~~${msPrice(p.priceOld)}~~`:""}`).join("\n")+"\n\nGiá và ưu đãi có thể thay đổi, bạn nên "+ML("web_bot_gia","nhắn shop")+" để xác nhận.",
+    q:["Có mẫu rẻ hơn không?","Đang có ưu đãi gì?","Phí ship bao nhiêu?"]
+  },
+  {
+    k:["re hon","re nhat","sinh vien re","co mau nao re"],
+    r:()=>`Rẻ nhất là **${P("blouse-ms-student").name}** — ${msPrice(P("blouse-ms-student").price)}. Nếu muốn giữ mẫu nhưng tiết kiệm ship, có chương trình nhận hàng sau 20 ngày để được miễn phí ship.`,
+    q:["Nhận muộn được giảm bao nhiêu?","Free in logo cho sinh viên?","Xem tất cả sản phẩm"]
+  },
+  {
+    k:["uu dai","khuyen mai","voucher","sale","chuong trinh"],
+    r:()=>MS.promos.map(p=>`**${p.title}** (${p.period})\n${p.lines.map(l=>"• "+l).join("\n")}\n_${p.who}_`).join("\n\n")+"\n\n"+ML("web_bot_uudai","Nhắn shop")+" để kiểm tra chương trình phù hợp.",
+    q:["Tôi là sinh viên y","Phí ship bao nhiêu?","Xem giá tất cả mẫu"]
+  },
+  {
+    k:["theu ten","theu logo","in logo","cau vai","theu sao","custom","bop eo","may do","so do"],
+    r:()=>"MedStyle nhận custom:\n\n"+MS.services.map(s=>`• **${s.name}** — ${s.price}`).join("\n")+"\n\nCầu vai và in logo trường đang miễn phí. Gửi nội dung qua "+ML("web_bot_custom","Messenger")+" để shop kiểm tra.",
+    q:["Cầu vai có màu gì?","May theo số đo mất bao lâu?","Sửa thiết kế được không?"]
+  },
+  {
+    k:["size","chieu cao","can nang","mac vua","bang size","big size","3xl","2xl"],
+    r:()=>"Shop có đủ size **XS đến 3XL**. XS → XL cùng giá, trên XL phụ thu 30.000đ. Bạn nhắn chiều cao và cân nặng để shop chọn size; số đo đặc biệt có thể may theo số đo +125.000đ.\n\n"+ML("web_bot_size","Nhắn chiều cao & cân nặng cho shop"),
+    q:["May theo số đo mất bao lâu?","Mặc không vừa thì sao?"]
+  },
+  {
+    k:["doi tra","doi size","khong vua","tra hang"],
+    r:()=>"Đổi size trong **7 ngày**, bạn hỗ trợ shop phí ship một chiều. Nếu muốn chắc chắn từ đầu thì chọn may theo số đo.",
+    q:["Ở tỉnh khác mua được không?","Giao bao lâu?"]
+  },
+  {
+    k:["tay ngan","tay dai","tay ao"],
+    r:()=>"Tay ngắn và tay dài **cùng giá** với blouse bác sĩ. Blouse điều dưỡng và scrubs có thiết kế tay riêng, trừ khi đặt custom.",
+    q:["Tôi là sinh viên Y","Tôi là điều dưỡng","Tôi là bác sĩ"]
+  },
+  {
+    k:["dai toi dau goi","do dai ao","ngan hon"],
+    r:()=>"Dài tới đầu gối là độ dài chuẩn của blouse bác sĩ. Muốn cắt ngắn hơn được tính là sửa thiết kế, +70.000đ mỗi chi tiết.",
+    q:["Sửa thiết kế gồm những gì?","Xem bảng size"]},
   {k:["giao hang","ship","van chuyen","bao lau","may ngay","don hang cua toi"],r:()=>"Phí ship **25.000đ toàn quốc** nếu không có ưu đãi. Thời gian khoảng **10 ngày** với đơn theo size và **10–15 ngày** với đơn custom hoặc may đo. Kiểm tra đơn bằng cách "+ML("web_bot_vandon","nhắn shop kèm tên và số điện thoại")+".",q:["Freeship kiểu gì?","Đơn gấp có nhận không?"]},
   {k:["gap","can gap","nhanh nhat","mai co khong"],r:()=>"Mùa cao điểm shop hạn chế nhận đơn gấp. Bạn hãy báo deadline ngay từ đầu để shop xác nhận có kịp hay không.",q:["Giao bao lâu?","Nhận muộn có giảm giá không?"]},
   {k:["dia chi","o dau","cua hang","showroom","ghe shop"],r:()=>`Shop ở **${MS.brand.address}**.\n\nMở cửa ${MS.brand.hours}. Gọi **${MS.brand.phone}** trước để shop chuẩn bị mẫu.`,q:["Ở tỉnh khác mua được không?","Đổi size thế nào?"]},

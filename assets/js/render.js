@@ -35,7 +35,14 @@ function buildFooter(){
 }
 
 function buildDock(){
-  const d=document.createElement("div");d.className="dock";d.innerHTML=`<button class="dock__btn" id="botOpen" aria-label="Mở trợ lý MedStyle">${ICON.chat}</button><a class="dock__btn dock__btn--mess" href="#" onclick="openMess('web_dock');return false" aria-label="Nhắn Messenger">${ICON.mess}</a><a class="dock__btn dock__btn--call" href="tel:${MS.brand.phoneRaw}" aria-label="Gọi ${MS.brand.phone}">${ICON.phone}</a>`;document.body.appendChild(d);
+  const d=document.createElement("div");
+  d.className="dock";
+  d.innerHTML=`
+  <a class="dock__btn dock__btn--mess" href="#" onclick="openMess('web_dock');
+    return false" aria-label="Nhắn Messenger">${ICON.mess}
+  </a>
+  <a class="dock__btn dock__btn--call" href="tel:${MS.brand.phoneRaw}" aria-label="Gọi ${MS.brand.phone}">${ICON.phone}</a>`;
+  document.body.appendChild(d);
 }
 
 function renderTape(){const el=one("tape");if(!el)return;const words=["Cotton lạnh","Co giãn 4 chiều","Hạn chế nhăn nhàu","Thoáng khí","Hơn 200 màu scrubs","Size XS đến 3XL","Thêu tên · Cầu vai · May đo","Giao toàn quốc"];const run=words.map(w=>`<span>${w}</span>`).join("");el.innerHTML=`<div class="tape__run">${run}${run}</div>`}
